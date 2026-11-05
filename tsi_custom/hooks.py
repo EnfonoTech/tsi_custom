@@ -251,3 +251,32 @@ doctype_list_js = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Leave types from the client's leave policy (Oman Labour Law), and the TSI Payslip as the default
+# Salary Slip print format
+fixtures = [
+	{
+		"dt": "Leave Type",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Annual Leave",
+					"Sick Leave - Full Pay",
+					"Sick Leave - 75% Pay",
+					"Sick Leave - 50% Pay",
+					"Sick Leave - 35% Pay",
+					"Emergency Leave (Paid)",
+					"Emergency Leave (Unpaid)",
+					"Maternity Leave",
+					"Paternity Leave",
+					"Bereavement Leave",
+					"Marriage Leave",
+					"Unpaid Leave",
+				],
+			]
+		],
+	},
+	{"dt": "Property Setter", "filters": [["name", "=", "Salary Slip-main-default_print_format"]]},
+]
