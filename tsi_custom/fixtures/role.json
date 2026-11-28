@@ -1,0 +1,26 @@
+[
+ {
+  "doctype": "Role",
+  "name": "Payroll Initiator",
+  "role_name": "Payroll Initiator",
+  "desk_access": 1,
+  "disabled": 0,
+  "is_custom": 1
+ },
+ {
+  "doctype": "Role",
+  "name": "Payroll Reviewer",
+  "role_name": "Payroll Reviewer",
+  "desk_access": 1,
+  "disabled": 0,
+  "is_custom": 1
+ },
+ {
+  "doctype": "Role",
+  "name": "Payroll Approver",
+  "role_name": "Payroll Approver",
+  "desk_access": 1,
+  "disabled": 0,
+  "is_custom": 1
+ }
+]

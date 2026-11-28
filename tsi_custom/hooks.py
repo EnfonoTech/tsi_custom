@@ -43,7 +43,8 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+# "Submit Salary Slip" on the Payroll Entry is for a Payroll Approver only -- see overrides/payroll_entry.py
+doctype_js = {"Payroll Entry": "public/js/payroll_entry.js"}
 doctype_list_js = {
 	"Payroll Entry": "public/js/zip_export_list.js",
 	"Salary Slip": "public/js/zip_export_list.js",
@@ -133,9 +134,10 @@ doctype_list_js = {
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+	# "Submit Salary Slip" only for a Payroll Approver, after the Payroll Reviewer approved
+	"Payroll Entry": "tsi_custom.overrides.payroll_entry.TSIPayrollEntry",
+}
 
 # Document Events
 # ---------------
@@ -278,5 +280,9 @@ fixtures = [
 			]
 		],
 	},
+	{"dt": "Custom Field", "filters": [["name", "in", ["Employee-tsi_documents_section", "Employee-tsi_documents"]]]},
 	{"dt": "Property Setter", "filters": [["name", "=", "Salary Slip-main-default_print_format"]]},
 ]
+
+# Permissions of the Payroll Workflow roles (idempotent)
+after_migrate = ["tsi_custom.payroll_workflow.ensure_permissions"]
