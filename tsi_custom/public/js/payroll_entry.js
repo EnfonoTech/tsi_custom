@@ -17,25 +17,41 @@ const TSI_PAYROLL_END = { Approved: "Done. The Salary Slips are submitted.", Can
 
 function tsi_payroll_next_step(frm) {
 	const state = frm.doc.workflow_state;
-	if (!state || frm.is_new()) return;
-
 	let text, color;
-	if (TSI_PAYROLL_NEXT[state]) {
+	if (state && !frm.is_new() && TSI_PAYROLL_NEXT[state]) {
 		const [role, todo] = TSI_PAYROLL_NEXT[state];
 		const mine = frappe.user.has_role(role);
 		color = mine ? "orange" : "blue";
 		text =
 			`<b>${__(state)}</b> &ndash; ${__("Waiting for")} <b>${__(role)}</b>: ${__(todo)}` +
 			(mine ? ` <b>(${__("your turn")})</b>` : "");
-	} else if (TSI_PAYROLL_END[state]) {
+	} else if (state && !frm.is_new() && TSI_PAYROLL_END[state]) {
 		color = state === "Approved" ? "green" : "blue";
 		text = `<b>${__(state)}</b> &ndash; ${__(TSI_PAYROLL_END[state])}`;
-	} else {
-		return;
 	}
 
-	// replaces the standard "This form is not editable due to a Workflow." banner (shown on every tab)
-	frm.layout.show_message(`<div>${text}</div>`, color, true);
+	// One banner at the top, shown on every tab, in place of the standard
+	// "This form is not editable due to a Workflow." It is a single block that is updated, never added again,
+	// so refreshes and workflow actions cannot show it twice.
+	const render = () => {
+		const $box = frm.layout.message;
+		const standard = __("This form is not editable due to a Workflow.");
+		$box.find(".form-message").filter((i, el) => el.textContent.trim() === standard).remove();
+
+		let $el = $box.find(".tsi-payroll-next");
+		$el.slice(1).remove();
+		if (!text) {
+			$el.remove();
+			if (!$box.find(".form-message").length) $box.addClass("hidden");
+			return;
+		}
+		if (!$el.length) $el = $('<div class="tsi-payroll-next"></div>').appendTo($box);
+		$el.first().attr("class", `form-message tsi-payroll-next ${color}`).html(`<div>${text}</div>`);
+		$box.removeClass("hidden");
+	};
+	render();
+	// frappe can add its standard banner after this refresh
+	frappe.after_ajax(render);
 }
 
 frappe.ui.form.on("Payroll Entry", {
