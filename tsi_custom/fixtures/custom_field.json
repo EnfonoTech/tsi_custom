@@ -1,6 +1,48 @@
 [
  {
   "doctype": "Custom Field",
+  "name": "Salary Structure Assignment-custom_tsi_allocation_section",
+  "dt": "Salary Structure Assignment",
+  "fieldname": "custom_tsi_allocation_section",
+  "fieldtype": "Section Break",
+  "label": "Salary Allocation",
+  "insert_after": "payroll_cost_centers",
+  "module": "TSI",
+  "collapsible": 0,
+  "idx": 1
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Salary Structure Assignment-custom_tsi_allocations",
+  "dt": "Salary Structure Assignment",
+  "fieldname": "custom_tsi_allocations",
+  "fieldtype": "Table",
+  "label": "Component Allocation",
+  "options": "TSI Salary Allocation",
+  "insert_after": "custom_tsi_allocation_section",
+  "module": "TSI",
+  "depends_on": "salary_structure",
+  "description": "Filled from the selected Salary Structure. Each row's Formula Variable is what the structure's formula must reference.",
+  "idx": 2
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Salary Structure Assignment-custom_tsi_total_salary",
+  "dt": "Salary Structure Assignment",
+  "fieldname": "custom_tsi_total_salary",
+  "fieldtype": "Currency",
+  "label": "Total Salary",
+  "options": "currency",
+  "insert_after": "custom_tsi_allocations",
+  "module": "TSI",
+  "read_only": 1,
+  "bold": 1,
+  "depends_on": "salary_structure",
+  "description": "Sum of the Earning rows. The contracted monthly allocation, not the paid gross - a Salary Slip prorates and rounds each component independently.",
+  "idx": 3
+ },
+ {
+  "doctype": "Custom Field",
   "name": "Employee-tsi_documents_section",
   "dt": "Employee",
   "fieldname": "tsi_documents_section",

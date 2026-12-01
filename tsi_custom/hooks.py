@@ -8,7 +8,8 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+# Salary allocation extends hrms' Salary Structure Assignment / Salary Slip.
+required_apps = ["frappe/erpnext", "frappe/hrms"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -43,8 +44,12 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# "Submit Salary Slip" on the Payroll Entry is for a Payroll Approver only -- see overrides/payroll_entry.py
-doctype_js = {"Payroll Entry": "public/js/payroll_entry.js"}
+doctype_js = {
+	# "Submit Salary Slip" on the Payroll Entry is for a Payroll Approver only -- see overrides/payroll_entry.py
+	"Payroll Entry": "public/js/payroll_entry.js",
+	"Salary Structure Assignment": "public/js/salary_structure_assignment.js",
+}
+
 doctype_list_js = {
 	"Payroll Entry": "public/js/zip_export_list.js",
 	"Salary Slip": "public/js/zip_export_list.js",
@@ -79,16 +84,16 @@ doctype_list_js = {
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "tsi_custom.utils.jinja_methods",
-# 	"filters": "tsi_custom.utils.jinja_filters"
-# }
+# get_leave_taken feeds the leave table on the TSI Salary Slip print format
+jinja = {
+	"methods": ["tsi_custom.payslip.get_leave_taken"],
+}
 
 # Installation
 # ------------
 
 # before_install = "tsi_custom.install.before_install"
-# after_install = "tsi_custom.install.after_install"
+after_install = "tsi_custom.oman_leave.create_oman_leave_types"
 
 # Uninstallation
 # ------------
@@ -134,22 +139,32 @@ doctype_list_js = {
 # ---------------
 # Override standard doctype classes
 
-override_doctype_class = {
-	# "Submit Salary Slip" only for a Payroll Approver, after the Payroll Reviewer approved
-	"Payroll Entry": "tsi_custom.overrides.payroll_entry.TSIPayrollEntry",
-}
 
 # Document Events
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"Salary Structure Assignment": {
+		# sync_allocations fills the grid from the selected Salary Structure and
+		# refreshes each row's formula variable; set_total_salary then sums the
+		# Earning rows. Both run on hand-made assignments too, not only on the
+		# ones this app generates.
+		"validate": [
+			"tsi_custom.salary_allocation.sync_allocations",
+			"tsi_custom.salary_allocation.set_total_salary",
+		],
+	},
+}
+
+# Salary Slip is extended only to publish the allocation amounts into the salary
+# formula namespace -- see tsi_custom/overrides/salary_slip.py for why this
+# cannot be a doc_event. Note: only one app can override a given DocType class.
+override_doctype_class = {
+	# "Submit Salary Slip" only for a Payroll Approver, after the Payroll Reviewer approved
+	"Payroll Entry": "tsi_custom.overrides.payroll_entry.TSIPayrollEntry",
+	"Salary Slip": "tsi_custom.overrides.salary_slip.TSISalarySlip",
+}
 
 # Scheduled Tasks
 # ---------------
@@ -253,10 +268,17 @@ override_doctype_class = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
-
-# Leave types from the client's leave policy (Oman Labour Law), and the TSI Payslip as the default
-# Salary Slip print format
+# Fixtures
+# --------
+# The Salary Allocation Custom Fields on Salary Structure Assignment and the Employee
+# documents fields (all module "TSI"). Without the allocation fields the allocation API
+# validates against missing fields and refuses to run, so they must ship with the app
+# rather than be created per site.
+# Also: the leave types from the client's leave policy (Oman Labour Law) and the
+# TSI Payslip as the default Salary Slip print format.
 fixtures = [
+	{"doctype": "Custom Field", "filters": [["module", "=", "TSI"]]},
+	{"doctype": "Property Setter", "filters": [["module", "=", "TSI"]]},
 	{
 		"dt": "Leave Type",
 		"filters": [
@@ -280,7 +302,6 @@ fixtures = [
 			]
 		],
 	},
-	{"dt": "Custom Field", "filters": [["name", "in", ["Employee-tsi_documents_section", "Employee-tsi_documents"]]]},
 	{"dt": "Property Setter", "filters": [["name", "=", "Salary Slip-main-default_print_format"]]},
 ]
 
