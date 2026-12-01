@@ -40,5 +40,26 @@
   "depends_on": "salary_structure",
   "description": "Sum of the Earning rows. The contracted monthly allocation, not the paid gross - a Salary Slip prorates and rounds each component independently.",
   "idx": 3
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Employee-tsi_documents_section",
+  "dt": "Employee",
+  "fieldname": "tsi_documents_section",
+  "fieldtype": "Section Break",
+  "label": "Documents",
+  "insert_after": "place_of_issue",
+  "module": "TSI"
+ },
+ {
+  "doctype": "Custom Field",
+  "name": "Employee-tsi_documents",
+  "dt": "Employee",
+  "fieldname": "tsi_documents",
+  "fieldtype": "Table",
+  "label": "Documents",
+  "options": "Employee Document",
+  "insert_after": "tsi_documents_section",
+  "module": "TSI"
  }
 ]

@@ -1,0 +1,84 @@
+[
+ {
+  "doctype": "Workflow",
+  "name": "Payroll Workflow",
+  "workflow_name": "Payroll Workflow",
+  "document_type": "Payroll Entry",
+  "is_active": 1,
+  "override_status": 1,
+  "send_email_alert": 0,
+  "workflow_state_field": "workflow_state",
+  "states": [
+   {
+    "doctype": "Workflow Document State",
+    "state": "Draft",
+    "doc_status": "0",
+    "allow_edit": "Payroll Initiator"
+   },
+   {
+    "doctype": "Workflow Document State",
+    "state": "Pending Review",
+    "doc_status": "1",
+    "allow_edit": "Payroll Reviewer"
+   },
+   {
+    "doctype": "Workflow Document State",
+    "state": "Pending Approval",
+    "doc_status": "1",
+    "allow_edit": "Payroll Approver"
+   },
+   {
+    "doctype": "Workflow Document State",
+    "state": "Approved",
+    "doc_status": "1",
+    "allow_edit": "Payroll Approver"
+   },
+   {
+    "doctype": "Workflow Document State",
+    "state": "Rejected",
+    "doc_status": "1",
+    "allow_edit": "Payroll Initiator"
+   },
+   {
+    "doctype": "Workflow Document State",
+    "state": "Cancelled",
+    "doc_status": "2",
+    "allow_edit": "Payroll Approver"
+   }
+  ],
+  "transitions": [
+   {
+    "doctype": "Workflow Transition",
+    "state": "Draft",
+    "action": "Submit",
+    "next_state": "Pending Review",
+    "allowed": "Payroll Initiator",
+    "allow_self_approval": 1
+   },
+   {
+    "doctype": "Workflow Transition",
+    "state": "Pending Review",
+    "action": "Approve Review",
+    "next_state": "Pending Approval",
+    "allowed": "Payroll Reviewer",
+    "allow_self_approval": 1
+   },
+   {
+    "doctype": "Workflow Transition",
+    "state": "Pending Review",
+    "action": "Reject",
+    "next_state": "Rejected",
+    "allowed": "Payroll Reviewer",
+    "allow_self_approval": 1
+   },
+   {
+    "doctype": "Workflow Transition",
+    "state": "Rejected",
+    "action": "Cancel",
+    "next_state": "Cancelled",
+    "allowed": "Payroll Initiator",
+    "allow_self_approval": 1
+   }
+  ]
+ }
+]

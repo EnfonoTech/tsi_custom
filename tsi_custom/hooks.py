@@ -45,6 +45,8 @@ required_apps = ["frappe/erpnext", "frappe/hrms"]
 
 # include js in doctype views
 doctype_js = {
+	# "Submit Salary Slip" on the Payroll Entry is for a Payroll Approver only -- see overrides/payroll_entry.py
+	"Payroll Entry": "public/js/payroll_entry.js",
 	"Salary Structure Assignment": "public/js/salary_structure_assignment.js",
 }
 
@@ -137,9 +139,6 @@ after_install = "tsi_custom.oman_leave.create_oman_leave_types"
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
 
 # Document Events
 # ---------------
@@ -162,6 +161,8 @@ doc_events = {
 # formula namespace -- see tsi_custom/overrides/salary_slip.py for why this
 # cannot be a doc_event. Note: only one app can override a given DocType class.
 override_doctype_class = {
+	# "Submit Salary Slip" only for a Payroll Approver, after the Payroll Reviewer approved
+	"Payroll Entry": "tsi_custom.overrides.payroll_entry.TSIPayrollEntry",
 	"Salary Slip": "tsi_custom.overrides.salary_slip.TSISalarySlip",
 }
 
@@ -269,10 +270,40 @@ override_doctype_class = {
 
 # Fixtures
 # --------
-# The Salary Allocation Custom Fields on Salary Structure Assignment. Without
-# these the allocation API validates against missing fields and refuses to run,
-# so they must ship with the app rather than be created per site.
+# The Salary Allocation Custom Fields on Salary Structure Assignment and the Employee
+# documents fields (all module "TSI"). Without the allocation fields the allocation API
+# validates against missing fields and refuses to run, so they must ship with the app
+# rather than be created per site.
+# Also: the leave types from the client's leave policy (Oman Labour Law) and the
+# TSI Payslip as the default Salary Slip print format.
 fixtures = [
 	{"doctype": "Custom Field", "filters": [["module", "=", "TSI"]]},
 	{"doctype": "Property Setter", "filters": [["module", "=", "TSI"]]},
+	{
+		"dt": "Leave Type",
+		"filters": [
+			[
+				"name",
+				"in",
+				[
+					"Annual Leave",
+					"Sick Leave - Full Pay",
+					"Sick Leave - 75% Pay",
+					"Sick Leave - 50% Pay",
+					"Sick Leave - 35% Pay",
+					"Emergency Leave (Paid)",
+					"Emergency Leave (Unpaid)",
+					"Maternity Leave",
+					"Paternity Leave",
+					"Bereavement Leave",
+					"Marriage Leave",
+					"Unpaid Leave",
+				],
+			]
+		],
+	},
+	{"dt": "Property Setter", "filters": [["name", "=", "Salary Slip-main-default_print_format"]]},
 ]
+
+# Permissions of the Payroll Workflow roles (idempotent)
+after_migrate = ["tsi_custom.payroll_workflow.ensure_permissions"]
